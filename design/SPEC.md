@@ -228,7 +228,7 @@ package, and the port reproduces it.
 Elo is a Brazilian card brand whose published issuer identification numbers form a long list of
 specific six-digit ranges. The implementer reproduces exactly the set the fixtures pin for the
 `brand.elo` ability in `brands.json` and `recognition.json`. The expanded fixtures include the
-endpoints and neighbors of every Elo range. Public sources that describe Elo's ranges (Elo's own issuer
+endpoints of every Elo range and most immediate outside neighbors. Public sources that describe Elo's ranges (Elo's own issuer
 documentation and public BIN databases) explain where the ranges come from; when a public range and a
 fixture disagree, the fixture wins, because the port follows observed behaviour.
 
