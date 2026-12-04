@@ -1,0 +1,275 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "laravel-validation-rules/credit-card"
+version = "1.12.3"
+commit = "194f41f4fc7d8078e3c1dba84faa30bc9c9add13"     # the full commit SHA of that release
+license = "Apache-2.0"
+url = "https://github.com/laravel-validation-rules/credit-card"
+
+# This repository follows the fixtures of the Rust port, which owns and regenerates them in the pinned
+# PHP image. It has no [environment] or [regenerate] of its own: both are inherited from the owner.
+# The ability ids below are the owner's, in the owner's order.
+[fixtures]
+count = 0
+source = "github.com/bowerbird-si/laravel-rust-credit-card@194f41f4fc7d8078e3c1dba84faa30bc9c9add13:conformance/fixtures"
+path = "testdata/conformance"
+
+[parity]
+level = "partial"
+verified = 2026-12-04
+
+# One row per public upstream ability, all `planned` until the implementation lands with its tests.
+[[ability]]
+id = "factory.make-from-number"
+upstream = "Factory::makeFromNumber($card_number)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "factory.priority-order"
+upstream = "Factory::makeFromNumber brand recognition priority order"
+status = "planned"
+core = true
+
+[[ability]]
+id = "factory.whitespace"
+upstream = "Factory::makeFromNumber whitespace handling vs Card::setCardNumber"
+status = "planned"
+core = true
+
+[[ability]]
+id = "factory.non-string-input"
+upstream = "Factory::makeFromNumber non-string and non-integer input handling"
+status = "planned"
+core = true
+
+[[ability]]
+id = "card.construct-and-state"
+upstream = "Card::__construct($card_number = '') default/zero construction and post-error state"
+status = "planned"
+core = false
+
+[[ability]]
+id = "card.set-number"
+upstream = "Card::setCardNumber($card_number)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "card.is-valid-number"
+upstream = "Card::isValidCardNumber()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "card.luhn-checksum"
+upstream = "Luhn checksum check in Card::isValidCardNumber()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "card.metadata"
+upstream = "Card::type(), Card::name(), Card::brand()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "card.pattern-property"
+upstream = "Public static Card::$pattern property"
+status = "planned"
+core = false
+
+[[ability]]
+id = "card.is-valid-cvc"
+upstream = "Card::isValidCvc($cvc)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "card.is-valid-cvc-length"
+upstream = "Card::isValidCvcLength($cvc, $available_lengths = [3, 4])"
+status = "planned"
+core = true
+
+[[ability]]
+id = "card.marker-contract"
+upstream = "Contracts\\CreditCard marker interface"
+status = "planned"
+core = false
+
+[[ability]]
+id = "card.custom-implementation"
+upstream = "Custom Card subclass validation in Card::__construct()"
+status = "planned"
+core = false
+
+[[ability]]
+id = "card.errors-redacted"
+upstream = "Exceptions\\CreditCardException hierarchy (all 9 exception classes) and error redaction"
+status = "planned"
+core = true
+
+[[ability]]
+id = "brand.dankort"
+upstream = "Cards\\Dankort"
+status = "planned"
+core = false
+
+[[ability]]
+id = "brand.forbrugsforeningen"
+upstream = "Cards\\Forbrugsforeningen"
+status = "planned"
+core = false
+
+[[ability]]
+id = "brand.maestro"
+upstream = "Cards\\Maestro"
+status = "planned"
+core = true
+
+[[ability]]
+id = "brand.visaelectron"
+upstream = "Cards\\VisaElectron"
+status = "planned"
+core = false
+
+[[ability]]
+id = "brand.elo"
+upstream = "Cards\\Elo"
+status = "planned"
+core = false
+
+[[ability]]
+id = "brand.amex"
+upstream = "Cards\\AmericanExpress"
+status = "planned"
+core = true
+
+[[ability]]
+id = "brand.dinersclub"
+upstream = "Cards\\DinersClub"
+status = "planned"
+core = false
+
+[[ability]]
+id = "brand.discover"
+upstream = "Cards\\Discovery"
+status = "planned"
+core = true
+
+[[ability]]
+id = "brand.jcb"
+upstream = "Cards\\Jcb"
+status = "planned"
+core = false
+
+[[ability]]
+id = "brand.hipercard"
+upstream = "Cards\\Hipercard"
+status = "planned"
+core = false
+
+[[ability]]
+id = "brand.mastercard"
+upstream = "Cards\\Mastercard"
+status = "planned"
+core = true
+
+[[ability]]
+id = "brand.unionpay"
+upstream = "Cards\\UnionPay"
+status = "planned"
+core = false
+
+[[ability]]
+id = "brand.visa"
+upstream = "Cards\\Visa"
+status = "planned"
+core = true
+
+[[ability]]
+id = "brand.mir"
+upstream = "Cards\\Mir"
+status = "planned"
+core = false
+
+[[ability]]
+id = "brand.troy"
+upstream = "Cards\\Troy"
+status = "planned"
+core = false
+
+[[ability]]
+id = "expiration.validate"
+upstream = "ExpirationDateValidator::validate($year, $month) and isValid()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expiration.year"
+upstream = "ExpirationDateValidator year parsing and validation"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expiration.month"
+upstream = "ExpirationDateValidator month parsing and validation"
+status = "planned"
+core = true
+
+[[ability]]
+id = "expiration.boundaries"
+upstream = "ExpirationDateValidator month-end and short-month rollover boundaries"
+status = "planned"
+core = true
+
+[[ability]]
+id = "rule.card-number"
+upstream = "CardNumber::passes($attribute, $value)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "rule.card-number.messages"
+upstream = "CardNumber::message() and CardNumber::MSG_CARD_* constants"
+status = "planned"
+core = true
+
+[[ability]]
+id = "rule.card-cvc"
+upstream = "CardCvc::passes, CardCvc::message(), CardCvc::MSG_CARD_CVC_INVALID"
+status = "planned"
+core = true
+
+[[ability]]
+id = "rule.card-expiration-year"
+upstream = "CardExpirationYear::passes, message(), MSG_CARD_EXPIRATION_YEAR_INVALID"
+status = "planned"
+core = true
+
+[[ability]]
+id = "rule.card-expiration-month"
+upstream = "CardExpirationMonth::passes, message(), MSG_CARD_EXPIRATION_MONTH_INVALID"
+status = "planned"
+core = true
+
+[[ability]]
+id = "rule.card-expiration-date"
+upstream = "CardExpirationDate::passes($attribute, $value)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "rule.card-expiration-date.messages"
+upstream = "CardExpirationDate::message() and MSG_CARD_EXPIRATION_DATE_* constants"
+status = "planned"
+core = true
+
+[[ability]]
+id = "rule.messages.translation"
+upstream = "Laravel trans('validation.credit_card.*') message lookup and custom overrides"
+status = "planned"
+core = false

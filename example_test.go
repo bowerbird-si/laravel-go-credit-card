@@ -1,0 +1,13 @@
+package creditcard_test
+
+import (
+	"fmt"
+
+	"github.com/bowerbird-si/laravel-go-credit-card"
+)
+
+// The quick start: the README shows this example, and CI runs it.
+func Example() {
+	fmt.Println(creditcard.Version != "")
+	// Output: true
+}
