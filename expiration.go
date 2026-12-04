@@ -21,12 +21,8 @@ func validateExpiration(year, month any, now time.Time) bool {
 }
 
 func readYear(value any, currentYear int) (int, bool) {
-	s, ok := decimalText(value)
+	s, ok := expirationYearText(value)
 	if !ok {
-		return 0, false
-	}
-	s = strings.Trim(s, " \t\n\r\v")
-	if len(s) != 2 && len(s) != 4 {
 		return 0, false
 	}
 	year, ok := decimalDigits(s)
@@ -34,6 +30,12 @@ func readYear(value any, currentYear int) (int, bool) {
 		year += currentYear / 100 * 100
 	}
 	return year, ok && year/100 == currentYear/100
+}
+
+func expirationYearText(value any) (string, bool) {
+	s, ok := decimalText(value)
+	s = strings.Trim(s, " \t\n\r\v")
+	return s, ok && (len(s) == 2 || len(s) == 4)
 }
 
 func readMonth(value any) (int, bool) {

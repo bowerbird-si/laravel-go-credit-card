@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"reflect"
+	"strings"
 
 	"go.laravel.com/date"
 	"go.laravel.com/validation"
@@ -73,7 +74,7 @@ func (r Rule) MessageFor(key, text string) Rule {
 // PHP message category. Expiration rules expect a Laravel application context.
 func (r Rule) Validate(ctx context.Context, field validation.Field) error {
 	if r.check == nil {
-		return nil
+		return &validation.Failure{Rule: "credit_card", Message: "The card validation rule is not configured."}
 	}
 	key := r.check(ctx, field)
 	if key == "" {
@@ -156,10 +157,11 @@ func ExpirationMonthFrom(path string) Rule {
 
 // ExpirationMonthFor implements PHP CardExpirationMonth with an explicit year, such as "28".
 func ExpirationMonthFor(year any) Rule {
-	text, ok := decimalText(year)
+	text, ok := expirationYearText(year)
 	if !ok {
 		text = ""
 	}
+	text = strings.Clone(text)
 	return expirationMonth(func(validation.Field) any { return text })
 }
 

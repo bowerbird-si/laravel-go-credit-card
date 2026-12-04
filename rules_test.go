@@ -102,3 +102,11 @@ func TestRuleMessagesAndPrivacy(t *testing.T) {
 		}
 	}
 }
+
+func TestZeroRuleFailsClosed(t *testing.T) {
+	var zero Rule
+	field := validation.Field{Value: "invalid", Present: true}
+	if _, ok := zero.Validate(t.Context(), field).(*validation.Failure); !ok {
+		t.Fatal("an unconfigured rule must fail validation")
+	}
+}

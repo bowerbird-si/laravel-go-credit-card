@@ -225,8 +225,7 @@ package, and the port reproduces it.
 
 Elo is a Brazilian card brand whose published issuer identification numbers form a long list of
 specific six-digit ranges. The implementer reproduces exactly the set the fixtures pin for the
-`brand.elo` ability in `brands.json`: they include numbers inside every recognised range and numbers
-just before and after each one. **The fixtures are the contract for Elo.** An implementation is right
+`brand.elo` ability in `brands.json`: they include range endpoints and selected adjacent gaps. **The fixtures are the contract for Elo.** An implementation is right
 when it agrees with every Elo fixture. Public sources that describe Elo's ranges (Elo's own issuer
 documentation and public BIN databases) explain where the ranges come from; when a public range and a
 fixture disagree, the fixture wins, because the port follows observed behaviour.
