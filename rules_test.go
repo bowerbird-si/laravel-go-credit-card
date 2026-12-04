@@ -49,7 +49,7 @@ func TestCheckoutDoesNotFlashCardFields(t *testing.T) {
 		}},
 	})
 	client.TravelTo(time.Date(2026, 12, 1, 0, 0, 0, 0, time.Local))
-	res := client.WithoutRedirects().Post("/checkout", url.Values{
+	res := client.WithoutRedirects().From("/checkout").Post("/checkout", url.Values{
 		"card_number": {number}, "cvc": {cvc}, "expiration_year": {"2026"}, "expiration_month": {"12"},
 	})
 	res.AssertRedirectBackWithErrors("name")
