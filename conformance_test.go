@@ -142,7 +142,7 @@ func TestConformance(t *testing.T) {
 	}](t, goOverrideBytes)
 	seen := make(map[string]bool)
 	client := laraveltest.New(t, laravel.Options{})
-	for _, file := range []string{"brands.json", "factory.json", "cvc.json", "expiration.json", "rules.json"} {
+	for _, file := range []string{"brands.json", "factory.json", "cvc.json", "expiration.json", "rules.json", "recognition.json"} {
 		group := loadFixture[struct{ Cases []fixtureCase }](t, file)
 		for _, c := range group.Cases {
 			if seen[c.ID] || !abilities[c.Ability] {

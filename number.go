@@ -3,6 +3,7 @@ package creditcard
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // Error is a redacted validation category corresponding to a PHP card exception.
@@ -73,7 +74,7 @@ func Parse(value any) (Card, error) {
 // Detect("411100") recognizes Visa before its length and checksum are checked.
 func Detect(value any) (Brand, bool) {
 	pan, err := readPAN(value)
-	if err != nil || pan.bad {
+	if err != nil || pan.firstInvalid != 0 {
 		return Brand{}, false
 	}
 	brand := detect(pan)
@@ -81,9 +82,10 @@ func Detect(value any) (Brand, bool) {
 }
 
 type cardDigits struct {
-	digits [19]byte
-	length int
-	bad    bool
+	digits       [19]byte
+	length       int
+	firstInvalid int
+	source       string
 }
 
 func readPAN(value any) (cardDigits, error) {
@@ -91,17 +93,18 @@ func readPAN(value any) (cardDigits, error) {
 	if !ok {
 		return cardDigits{}, ErrInvalidType
 	}
-	var pan cardDigits
+	pan := cardDigits{source: text}
 	for i := 0; i < len(text); i++ {
-		switch text[i] {
-		case ' ', '\t', '\n', '\r', '\v', '\f':
+		if panSpace(text[i]) {
 			continue
 		}
 		if pan.length < len(pan.digits) {
 			pan.digits[pan.length] = text[i]
 		}
 		pan.length++
-		pan.bad = pan.bad || !isDigit(text[i])
+		if pan.firstInvalid == 0 && !isDigit(text[i]) {
+			pan.firstInvalid = pan.length
+		}
 	}
 	return pan, nil
 }
@@ -110,14 +113,18 @@ func (b Brand) validate(pan cardDigits, named bool) (Card, error) {
 	if named && pan.length == 0 {
 		return Card{}, ErrEmpty
 	}
-	if pan.bad {
+	if pan.firstInvalid != 0 {
 		return Card{}, ErrCharacters
 	}
 	if !slices.Contains(b.spec.lengths, pan.length) {
 		return Card{}, ErrLength
 	}
-	if b.spec.checksum == Luhn && !validLuhn(pan.digits[:pan.length]) {
-		return Card{}, ErrChecksum
+	if b.spec.checksum == Luhn {
+		digits := pan.normalized()
+		if !validLuhn(digits) {
+			return Card{}, ErrChecksum
+		}
+		pan.source = digits
 	}
 	if named && !b.spec.match(pan) {
 		return Card{}, ErrPattern
@@ -125,17 +132,43 @@ func (b Brand) validate(pan cardDigits, named bool) (Card, error) {
 	return Card{brand: b, length: pan.length}, nil
 }
 
-func validLuhn(digits []byte) bool {
+func panSpace(b byte) bool {
+	switch b {
+	case ' ', '\t', '\n', '\r', '\v', '\f':
+		return true
+	default:
+		return false
+	}
+}
+
+func (pan cardDigits) normalized() string {
+	if pan.length <= len(pan.digits) {
+		return string(pan.digits[:pan.length])
+	}
+	if len(pan.source) == pan.length {
+		return pan.source
+	}
+	var digits strings.Builder
+	digits.Grow(pan.length)
+	for i := 0; i < len(pan.source); i++ {
+		if !panSpace(pan.source[i]) {
+			digits.WriteByte(pan.source[i])
+		}
+	}
+	return digits.String()
+}
+
+func validLuhn(digits string) bool {
 	sum := 0
-	for i, digit := range digits {
-		n := int(digit - '0')
+	for i := 0; i < len(digits); i++ {
+		n := int(digits[i] - '0')
 		if (len(digits)-i)%2 == 0 {
 			n *= 2
 			if n >= 10 {
 				n -= 9
 			}
 		}
-		sum += n
+		sum = (sum + n) % 10
 	}
-	return sum%10 == 0
+	return sum == 0
 }

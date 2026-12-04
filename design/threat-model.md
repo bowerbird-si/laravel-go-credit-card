@@ -21,7 +21,8 @@ outside the package boundary.
 
 ## Malformed input and resource use
 
-PAN normalization scans ASCII bytes with bounded storage. Brand matching uses
+Prefix recognition scans ASCII bytes with bounded storage. Custom brands may
+accept lengths above 19 and allocate a normalized string when removing whitespace. Brand matching uses
 deterministic prefix checks. Number length is checked before the Luhn checksum.
 CVC and expiration parsing validate digit widths and reject invalid types and
 control bytes. The formatted date parser matches supported tokens from left to

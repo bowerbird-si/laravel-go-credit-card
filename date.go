@@ -37,6 +37,7 @@ func validateDate(value, format string, now time.Time) dateVerdict {
 	year := datePart{value: 1970}
 	month := datePart{value: 1}
 	day := datePart{value: 1}
+	var hour, minute, second datePart
 	hasToken := false
 	for i := 0; i < len(format); i++ {
 		token := format[i]
@@ -48,6 +49,12 @@ func validateDate(value, format string, now time.Time) dateVerdict {
 			part = &month
 		case 'd', 'j':
 			part = &day
+		case 'H':
+			part = &hour
+		case 'i':
+			part = &minute
+		case 's':
+			part = &second
 		}
 		if part != nil {
 			number, used := readDateToken(value, token)
@@ -64,16 +71,17 @@ func validateDate(value, format string, now time.Time) dateVerdict {
 				return dateMalformed
 			}
 			token = format[i]
-		} else if strings.ContainsRune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!|+#?*", rune(token)) {
+		} else if strings.ContainsRune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!|+#?;", rune(token)) {
 			return dateMalformed
 		}
-		if token == 0 || len(value) == 0 || value[0] != token {
+		if strings.ContainsRune("\x00\f\v\n", rune(token)) || len(value) == 0 || value[0] != token {
 			return dateMalformed
 		}
 		value = value[1:]
 	}
 	y, m, d := year.value, month.value, day.value
 	if !hasToken || len(value) != 0 || m < 1 || m > 12 || d < 1 ||
+		hour.value > 23 || minute.value > 59 || second.value > 59 ||
 		time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC).Day() != d {
 		return dateMalformed
 	}

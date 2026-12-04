@@ -117,10 +117,10 @@ func NewBrand(spec BrandSpec) (Brand, error) {
 	if spec.Pattern == "" || err != nil {
 		return Brand{}, ErrPattern
 	}
-	if len(spec.Lengths) == 0 || !validLengths(spec.Lengths, 19) {
+	if len(spec.Lengths) == 0 || !validLengths(spec.Lengths) {
 		return Brand{}, ErrLength
 	}
-	if len(spec.CVCLengths) == 0 || !validLengths(spec.CVCLengths, 4) {
+	if len(spec.CVCLengths) == 0 || !validLengths(spec.CVCLengths) {
 		return Brand{}, ErrCVCConfig
 	}
 	if spec.Checksum != Luhn && spec.Checksum != NoChecksum {
@@ -133,13 +133,13 @@ func NewBrand(spec BrandSpec) (Brand, error) {
 	return Brand{&brandData{
 		name: spec.Name, display: display, funding: spec.Funding,
 		lengths: slices.Clone(spec.Lengths), cvcLengths: slices.Clone(spec.CVCLengths), checksum: spec.Checksum,
-		match: func(pan cardDigits) bool { return pattern.Match(pan.digits[:pan.length]) },
+		match: func(pan cardDigits) bool { return pattern.MatchString(pan.normalized()) },
 	}}, nil
 }
 
-func validLengths(lengths []int, maxLength int) bool {
+func validLengths(lengths []int) bool {
 	for _, length := range lengths {
-		if length < 1 || length > maxLength {
+		if length < 1 {
 			return false
 		}
 	}
@@ -179,6 +179,10 @@ func matches(pan cardDigits, ranges []prefix) bool {
 	return false
 }
 
+func prefixWithDigits(pan cardDigits, width int, ranges []prefix) bool {
+	return pan.length >= width && (pan.firstInvalid == 0 || pan.firstInvalid > width) && matches(pan, ranges)
+}
+
 func model(name, display string, funding Funding, lengths []int, cvc int, checksum Checksum, ranges []prefix) brandData {
 	return brandData{name, display, funding, lengths, []int{cvc}, checksum,
 		func(pan cardDigits) bool { return matches(pan, ranges) }}
@@ -192,20 +196,27 @@ var builtInBrands = [...]brandData{
 	model("visaelectron", "Visa Electron", Debit, []int{16, 17}, 3, Luhn,
 		prefixes("4026", "417500", "4405", "4508", "4844", "4913", "4917")),
 	model("elo", "Elo", Credit, []int{16}, 3, Luhn, eloPrefixes),
-	model("amex", "American Express", Credit, []int{15, 16}, 4, Luhn, prefixes("34", "37")),
-	model("dinersclub", "Diners Club International", Credit, []int{14}, 3, Luhn,
-		[]prefix{{"300", "305"}, {"360", "369"}, {"380", "389"}}),
+	{"amex", "American Express", Credit, []int{15, 16}, []int{4}, Luhn,
+		func(pan cardDigits) bool { return prefixWithDigits(pan, 3, prefixes("34", "37")) }},
+	{"dinersclub", "Diners Club International", Credit, []int{14}, []int{3}, Luhn,
+		func(pan cardDigits) bool {
+			return prefixWithDigits(pan, 4, []prefix{{"300", "305"}, {"360", "369"}, {"380", "389"}})
+		}},
 	model("discover", "Discover", Credit, []int{16}, 3, Luhn,
 		append(prefixes("6011", "622126", "622925", "65"), prefix{"644", "649"})),
-	model("jcb", "JCB", Credit, []int{16, 17, 18, 19}, 3, Luhn,
-		append(prefixes("2131", "1800"), prefix{"350", "359"})),
+	{"jcb", "JCB", Credit, []int{16, 17, 18, 19}, []int{3}, Luhn,
+		func(pan cardDigits) bool {
+			return matches(pan, prefixes("2131", "1800")) || prefixWithDigits(pan, 5, prefixes("35"))
+		}},
 	{"hipercard", "Hipercard", Credit, []int{13, 16, 19}, []int{3}, Luhn,
 		func(pan cardDigits) bool {
-			return pan.length >= 16 && matches(pan, prefixes("606282")) ||
-				pan.length == 19 && matches(pan, prefixes("3841"))
+			return prefixWithDigits(pan, 16, prefixes("606282")) || prefixWithDigits(pan, 19, prefixes("3841"))
 		}},
-	model("mastercard", "Mastercard", Credit, []int{16}, 3, Luhn, []prefix{{"50", "55"}, {"2221", "2720"}}),
-	model("unionpay", "Union Pay", Credit, []int{16, 17, 18, 19}, 3, NoChecksum, prefixes("62")),
+	model("mastercard", "Mastercard", Credit, []int{16}, 3, Luhn, []prefix{{"50", "55"}, {"2221", "2229"}, {"223", "229"}, {"23", "26"}, {"270", "271"}, {"2720", "2720"}}),
+	{"unionpay", "Union Pay", Credit, []int{16, 17, 18, 19}, []int{3}, NoChecksum,
+		func(pan cardDigits) bool {
+			return matches(pan, prefixes("62")) && !matches(pan, prefixes("622126", "622925"))
+		}},
 	model("visa", "Visa", Credit, []int{13, 16}, 3, Luhn, prefixes("4")),
 	model("mir", "Mir", Credit, []int{16}, 3, Luhn, prefixes("220")),
 	{"troy", "Troy", Credit, []int{16}, []int{3}, Luhn,

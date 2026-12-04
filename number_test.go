@@ -60,3 +60,17 @@ func TestCustomBrand(t *testing.T) {
 		t.Fatal("CVC length configuration changed")
 	}
 }
+
+func TestCustomBrandAllowsLongNumbersAndCodes(t *testing.T) {
+	brand, err := NewBrand(BrandSpec{
+		Name: "demo", Funding: Credit, Pattern: "^7[0-9]+$",
+		Lengths: []int{20}, CVCLengths: []int{5}, Checksum: Luhn,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	card, err := brand.Parse("7000 0000 0000 0000 0005")
+	if err != nil || card.Brand() != brand || !brand.ValidCVC("01234") {
+		t.Fatal("configured custom lengths should be accepted")
+	}
+}

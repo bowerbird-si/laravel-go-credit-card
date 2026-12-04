@@ -76,7 +76,7 @@ A card number is text or an integer.
   for the same reason.
 - An **integer** is converted to decimal text and read as text.
 - **Rejected before any check**: null, a boolean, a floating-point number (also one with an integral
-  value, such as `4111.5`), an array, an object.
+  value, such as `4111.0`), an array, an object.
 - **Empty or whitespace-only text** is an unknown brand.
 
 ### 3.2 Card verification codes
@@ -89,19 +89,22 @@ A CVC is text or an integer, and is three or four ASCII digits.
   either end, a newline, a sign, a decimal point, an exponent), a negative integer, a float, a boolean,
   null, an array.
 - The direct check takes an explicit list of allowed lengths and defaults to three and four. An empty
-  list accepts nothing.
+  list accepts nothing. Explicit positive lengths have no package maximum.
 
 ### 3.3 Expiration year and month
 
 Each is text or an integer. Any other type (null, float, boolean, array) fails the whole check.
+Integral floats also fail. PHP's direct validator raises a type error in strict calls and coerces
+integral floats to decimal text in coercive calls. The fixtures use the input tag to distinguish
+a float from an integer even when their JSON spellings coincide.
 
-**Year.** Leading and trailing whitespace is removed. A two-digit year gets the first two digits of the
+**Year.** Leading and trailing ASCII spaces, tabs, CR, LF and vertical tabs are removed. A two-digit year gets the first two digits of the
 current year in front of it: in 2026, `26` and `2026` both mean 2026, `99` means 2099 and `00` means
 2000. The result must be exactly four digits beginning with the current century. A year that passed
 since 1999 is accepted by this rule and rejected later, by the expiration check. Invalid here: one digit,
 three digits, five or more digits, letters, a sign, an empty value.
 
-**Month.** Whitespace is removed. A one-digit month gets a leading zero, so `1` and `01` both mean
+**Month.** The same leading and trailing whitespace is removed. A one-digit month gets a leading zero, so `1` and `01` both mean
 January. A valid month is `01` to `12`. Invalid: empty, `0`, `00`, `13` and above, three or more digits,
 letters.
 
@@ -120,8 +123,11 @@ One text value holds the year and the month, laid out by a PHP date format strin
 
 **Tokens.** `Y` four-digit year, `y` two-digit year, `m` two-digit month, `n` one- or two-digit month,
 `M` abbreviated English month name (`Jan` to `Dec`), `F` full English month name, `d` two-digit day,
-`j` one- or two-digit day. A backslash followed by a character stands for that character. Any other
-character in the format is a literal separator that must appear in the value as written.
+`j` one- or two-digit day, and `H`, `i`, `s` for two-digit hours (00–23), minutes and seconds (00–59).
+A backslash escapes the next byte. Unescaped unsupported ASCII letters, digits and the special
+format bytes `!|+#?;` give a format error. Other bytes are literal separators. NUL, form feed,
+vertical tab and line feed in the value are invalid. Missing fields take the defaults of
+1970-01-01 00:00:00.
 
 **Reading.** The value is read from the left. A numeric token takes as many digits as it can, up to its
 width, and never gives any back. With the format `nY`, the value `12027` is month 12 and year `027`, and
@@ -129,9 +135,8 @@ the value `2026` is month 20. A literal matches exactly one character: a space i
 space, not a tab and not two spaces.
 
 **Round trip.** After reading, the date is written out again in the same format and must equal the value
-character for character. This is the main test that the value has the intended format. Leading zeros
-that a token drops make the two unequal: `0026-12` in the format `Y-m` reads as year 26. Month names must
-match in case: `jan 30` fails the format `M y`.
+character for character. This is the main test that the value has the intended format. A leading zero in an unpadded month or day causes a mismatch. A year formatted with `Y`
+keeps all four digits, so `0026-12` round-trips but fails expiry. Month names must match in case: `jan 30` fails the format `M y`.
 
 **Fields out of range** make the value a format error: month 13 or 14, 30 February, 31 April, 29 February
 of a common year. So does any text the tokens cannot read.
@@ -157,15 +162,15 @@ credit products.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Dankort | `5019` | 16 | 3 | yes | debit |
 | 2 | Forbrugsforeningen | `600` | 16 | 3 | yes | debit |
-| 3 | Maestro | `5018`, `502`, `503`, `505`, `506`, `507`, `508`, `56`, `57`, `58`, `61`, `639`, `67`, `68`, `69` | 12 to 19 | 3 | yes | debit |
+| 3 | Maestro | `5018`, `502`, `503`, `505`, `56`, `57`, `58`, `61`, `639`, `67`, `68`, `69` | 12 to 19 | 3 | yes | debit |
 | 4 | Visa Electron | `4026`, `417500`, `4405`, `4508`, `4844`, `4913`, `4917` | 16 or 17 | 3 | yes | debit |
 | 5 | Elo | the Elo ranges in section 4.3 | 16 | 3 | yes | credit |
-| 6 | American Express | `34`, `37` | 15 or 16 | 4 | yes | credit |
-| 7 | Diners Club | `300` to `305`, `360` to `369`, `380` to `389` | 14 | 3 | yes | credit |
+| 6 | American Express | `34` or `37`, then at least one digit | 15 or 16 | 4 | yes | credit |
+| 7 | Diners Club | `300` to `305`, `360` to `369`, `380` to `389`, each followed by at least one digit | 14 | 3 | yes | credit |
 | 8 | Discover | `6011`, `622126`, `622925`, `644` to `649`, `65` | 16 | 3 | yes | credit |
-| 9 | JCB | `2131`, `1800`, `350` to `359` | 16 to 19 | 3 | yes | credit |
-| 10 | Hipercard | `606282` followed by exactly ten more digits, or by exactly thirteen | 16 or 19 | 3 | yes | credit |
-| 11 | Mastercard | `50` to `55`, or `2221` to `2720` as four-digit prefixes | 16 | 3 | yes | credit |
+| 9 | JCB | `2131`, `1800`, or `35` followed by at least three digits | 16 to 19 | 3 | yes | credit |
+| 10 | Hipercard | `606282` followed by at least ten digits, or `3841` followed by at least fifteen digits | 16 or 19 | 3 | yes | credit |
+| 11 | Mastercard | `50`–`55`, `2221`–`2229`, `223`–`229`, `23`–`26`, `270`–`271`, or `2720` | 16 | 3 | yes | credit |
 | 12 | UnionPay | `62`, except `622126` and `622925` | 16 to 19 | 3 | **no** | credit |
 | 13 | Visa | `4` | 13 or 16 | 3 | yes | credit |
 | 14 | Mir | `220` | 16 | 3 | yes | credit |
@@ -173,8 +178,10 @@ credit products.
 
 Elo's ranges are in section 4.3.
 
-Hipercard's allowed lengths are 13, 16 and 19, but a number starting `606282` can only be 16 or 19
-digits long, so 13 is never reached through brand detection.
+Hipercard declares lengths 13, 16 and 19. The `606282` rule recognizes inputs with at least
+16 digits, so 17, 18 and 20 digits fail on length. A 13-digit candidate can reach the pattern
+check only in direct validation. The suffixes required by the table consist of ASCII digits.
+For all other branches, the complete listed prefix is sufficient for recognition.
 
 Display names: Dankort, Forbrugsforeningen, Maestro, Visa Electron, Elo, American Express, Diners Club
 International, Discover, JCB, Hipercard, Mastercard, Union Pay, Visa, Mir, Troy.
@@ -193,19 +200,14 @@ UnionPay); Visa `4` (Visa); Visa Electron `4026`, `417500`, `4844`, `4913`, `491
 The behaviour differs from these published ranges as follows. Each is the observed behaviour of the PHP
 package, and the port reproduces it.
 
-- **Maestro** matches the three-digit prefixes `502`, `503` and `505`, so it is wider than the published
-  `5020` and `5038` there. It also matches `506`, `507`, `508`, `56`, `57`, `58`, `61`, `639`, `67`, `68`
-  and `69`, and it does not match `59`.
-- **Maestro comes before Elo and Mastercard**, so where their ranges overlap the earlier brand wins. A
-  16-digit number starting `506699` or `5067` is not matched by Maestro's prefixes and is recognised
-  as **Elo** when it is in an Elo range. A number starting `5078` is **Mastercard**, not Maestro: the
-  fixtures pin each boundary. When two brands' ranges overlap, the earlier brand in the table wins.
+- **Maestro** matches the broader `502`, `503` and `505` prefixes along with the other prefixes
+  in the table. Numbers beginning with `506`, `507` or `508` reach Mastercard except for the
+  Elo range `506699`–`506778`.
 - **Visa Electron** also matches `4405` and `4508`.
-- **JCB** matches the whole four-digit range `3500` to `3599`, wider than the published 3528 to 3589.
+- **JCB** recognizes `35` followed by three digits, a wider range than the published 3528 to 3589.
 - **Discover** matches only the two six-digit prefixes `622126` and `622925` of the co-brand range. The
-  numbers in between, `622127` to `622924`, are recognised as **UnionPay**, which skips the Luhn check.
-- **Mastercard** matches `2221` to `2720` as four-digit prefixes, so `2720` followed by any two digits
-  matches, including above the published end 272099. It also matches `50` to `55` although the published
+  numbers in between, `622127` to `622924`, are recognised as **UnionPay**, which skips the Luhn check. Both Discover endpoints are excluded from direct UnionPay validation.
+- **Mastercard** recognizes the short 2-series prefixes shown in the table. It also matches `50` to `55` although the published
   range is `51` to `55`: `50` followed by anything is Mastercard unless an earlier debit brand matches
   first.
 - **Troy** matches every 16-digit number that starts with `9` except those starting `979200` or
@@ -225,8 +227,8 @@ package, and the port reproduces it.
 
 Elo is a Brazilian card brand whose published issuer identification numbers form a long list of
 specific six-digit ranges. The implementer reproduces exactly the set the fixtures pin for the
-`brand.elo` ability in `brands.json`: they include range endpoints and selected adjacent gaps. **The fixtures are the contract for Elo.** An implementation is right
-when it agrees with every Elo fixture. Public sources that describe Elo's ranges (Elo's own issuer
+`brand.elo` ability in `brands.json` and `recognition.json`. The expanded fixtures include the
+endpoints and neighbors of every Elo range. Public sources that describe Elo's ranges (Elo's own issuer
 documentation and public BIN databases) explain where the ranges come from; when a public range and a
 fixture disagree, the fixture wins, because the port follows observed behaviour.
 
@@ -285,8 +287,8 @@ and whether the Luhn check applies. A display name is optional; without one the 
 
 The definition is checked when the brand is built, in this order, and the first fault is the error:
 product type (`type`), name (`name`), recognition rule (`pattern`), number lengths (`length`), CVC
-lengths (`cvc_config`), checksum flag (`checksum`). A built-in brand's definition is fixed and cannot
-be changed at run time.
+lengths (`cvc_config`), checksum flag (`checksum`). Custom PAN and CVC lengths must be positive integers
+and have no package maximum. Built-in brand definitions are fixed.
 
 ### 5.5 CVC against a card number
 
@@ -461,8 +463,9 @@ The package handles card numbers and security codes, which must never leak.
 - **Error responses.** A validation error returned as JSON lists each field's path and messages, never
   its value. The package adds nothing to it.
 - **No network.** The package makes no network call.
-- **Input size.** A card number longer than 19 digits is rejected by length before the checksum runs, so
-  the checksum runs on at most 19 digits. The date reader stops at the first character it cannot place,
+- **Input size.** Built-in cards reject more than 19 digits before checksumming. Custom brands
+  can opt into longer lengths. Their validation takes linear time and normalizes whitespace only
+  after the configured length passes. The date reader stops at the first character it cannot place,
   and never scans a value twice.
 - **Fuzzing.** The package is security sensitive. It has a fuzz target for each function that reads
   untrusted text: the card number reader, the CVC reader, the year and month readers and the date
@@ -482,12 +485,12 @@ its `conformance/fixtures` directory. This repository copies them with `scripts/
 `[fixtures] source`. It is prose, written by the owner's spec writer, and the implementer may read it.
 This section restates what a Go runner needs and what was checked against the synced files.
 
-- Five group files, `brands.json`, `factory.json`, `cvc.json`, `expiration.json` and `rules.json`. Each
-  is an object with `generated_by`, `group` and `cases`; the cases are a list. Together they hold 587
+- Six group files, `brands.json`, `factory.json`, `cvc.json`, `expiration.json`, `rules.json` and `recognition.json`. Each
+  is an object with `generated_by`, `group` and `cases`; the cases are a list. Together they hold 830
   cases at format version 1.
 - `manifest.json` records provenance: the generator, PHP 8.5.12, and the packages
   `laravel-validation-rules/credit-card` 1.12.3, `laravel/framework` v13.45.0 and `nesbot/carbon` 3.15.2.
-- `differences.json` is hand-maintained by the owner. It lists 41 intended differences: 36 name a case,
+- `differences.json` is hand-maintained by the owner. It lists 42 intended differences: 37 name a case,
   5 describe a whole ability. For a listed case a port returns the `ports` value recorded there instead
   of `php`.
 - `SOURCE` is written by `scripts/kit parity sync` and is not a fixture.
@@ -535,8 +538,8 @@ a rule (section 6.4), the case is listed in `differences.json`.
   Its temporary clones of the PHP package were deleted. It also measured the Laravel for Go facts of
   section 6.4 on `go.laravel.com` v0.2.0 with throwaway test code that was not kept.
 - **Fixtures** are written by the Rust spec writer session (GIN-3293), which owns them, at
-  `bowerbird-si/laravel-rust-credit-card` commit `90cff81607d170310a20d13b85d7fc9f50aa9435`: 587
-  cases, format version 1, and `differences.json` with 41 intended differences. The statuses and
+  `bowerbird-si/laravel-rust-credit-card` commit `d5f3840e2d8893be10f17f2186dd672586966813`: 830
+  cases, format version 1, and `differences.json` with 42 intended differences. The statuses and
   reasons of the 12 `diverged` rows in `parity.toml` are that owner's, so both ports' matrices agree.
   The spec writer read the owner's `design/SPEC.md` (the fixture contract of its section 7 and the
   default messages of its section 6.3) and the fixture files, never the PHP source again.

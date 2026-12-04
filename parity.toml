@@ -13,8 +13,8 @@ url = "https://github.com/laravel-validation-rules/credit-card"
 # PHP image. It has no [environment] or [regenerate] of its own: both are inherited from the owner.
 # The ability ids below are the owner's, in the owner's order.
 [fixtures]
-count = 587
-source = "github.com/bowerbird-si/laravel-rust-credit-card@90cff81607d170310a20d13b85d7fc9f50aa9435:conformance/fixtures"
+count = 830
+source = "github.com/bowerbird-si/laravel-rust-credit-card@d5f3840e2d8893be10f17f2186dd672586966813:conformance/fixtures"
 path = "testdata/conformance"
 
 [parity]
