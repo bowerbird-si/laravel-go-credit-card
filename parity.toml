@@ -13,8 +13,8 @@ url = "https://github.com/laravel-validation-rules/credit-card"
 # PHP image. It has no [environment] or [regenerate] of its own: both are inherited from the owner.
 # The ability ids below are the owner's, in the owner's order.
 [fixtures]
-count = 0
-source = "github.com/bowerbird-si/laravel-rust-credit-card@194f41f4fc7d8078e3c1dba84faa30bc9c9add13:conformance/fixtures"
+count = 587
+source = "github.com/bowerbird-si/laravel-rust-credit-card@90cff81607d170310a20d13b85d7fc9f50aa9435:conformance/fixtures"
 path = "testdata/conformance"
 
 [parity]
@@ -37,8 +37,9 @@ core = true
 [[ability]]
 id = "factory.whitespace"
 upstream = "Factory::makeFromNumber whitespace handling vs Card::setCardNumber"
-status = "planned"
+status = "diverged"
 core = true
+reason = "ASCII whitespace is stripped before the brand is recognised, so recognition and direct validation agree; PHP matches the brand first and rejects a leading space or a space inside a prefix."
 
 [[ability]]
 id = "factory.non-string-input"
@@ -49,8 +50,9 @@ core = true
 [[ability]]
 id = "card.construct-and-state"
 upstream = "Card::__construct($card_number = '') default/zero construction and post-error state"
-status = "planned"
+status = "diverged"
 core = false
+reason = "A card is an immutable validated value: a failed validation returns an error and leaves no half-updated instance, and \"0\" is checked as a one-digit number instead of being treated as unset."
 
 [[ability]]
 id = "card.set-number"
@@ -79,8 +81,9 @@ core = true
 [[ability]]
 id = "card.pattern-property"
 upstream = "Public static Card::$pattern property"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Built-in brand rules are fixed and a custom brand is a typed specification; PHP exposes a public static pattern on each card class that a program can change."
 
 [[ability]]
 id = "card.is-valid-cvc"
@@ -97,20 +100,23 @@ core = true
 [[ability]]
 id = "card.marker-contract"
 upstream = "Contracts\\CreditCard marker interface"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Cards and brands are concrete types; PHP's marker interface is empty and carries no behaviour."
 
 [[ability]]
 id = "card.custom-implementation"
 upstream = "Custom Card subclass validation in Card::__construct()"
-status = "planned"
+status = "diverged"
 core = false
+reason = "A custom card is a typed specification checked when it is built, with the same checks as PHP's runtime checks on a subclass."
 
 [[ability]]
 id = "card.errors-redacted"
 upstream = "Exceptions\\CreditCardException hierarchy (all 9 exception classes) and error redaction"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Errors name the failed check and never contain the card number or the CVC; PHP's exception messages contain the card number."
 
 [[ability]]
 id = "brand.dankort"
@@ -169,8 +175,9 @@ core = false
 [[ability]]
 id = "brand.hipercard"
 upstream = "Cards\\Hipercard"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Both Hipercard prefix rules are anchored at the start of the number; PHP's second rule matches anywhere in the string, so some longer numbers fail on length in PHP and match no brand in the port."
 
 [[ability]]
 id = "brand.mastercard"
@@ -211,14 +218,16 @@ core = true
 [[ability]]
 id = "expiration.year"
 upstream = "ExpirationDateValidator year parsing and validation"
-status = "planned"
+status = "diverged"
 core = true
+reason = "One clock supplies the century for two-digit years and the comparison date, and a NUL byte is invalid input; PHP mixes the system clock with the test clock and trims NUL bytes."
 
 [[ability]]
 id = "expiration.month"
 upstream = "ExpirationDateValidator month parsing and validation"
-status = "planned"
+status = "diverged"
 core = true
+reason = "A NUL byte is invalid input; PHP trims it from both ends of the month."
 
 [[ability]]
 id = "expiration.boundaries"
@@ -259,17 +268,20 @@ core = true
 [[ability]]
 id = "rule.card-expiration-date"
 upstream = "CardExpirationDate::passes($attribute, $value)"
-status = "planned"
+status = "diverged"
 core = true
+reason = "The four-digit year is kept as parsed, a NUL byte and a format token the port does not support are malformed input, and a format needs at least one token; PHP expands years below 100 to the current century, raises an uncaught ValueError on NUL and parses every DateTime token."
 
 [[ability]]
 id = "rule.card-expiration-date.messages"
 upstream = "CardExpirationDate::message() and MSG_CARD_EXPIRATION_DATE_* constants"
-status = "planned"
+status = "diverged"
 core = true
+reason = "The rule is stateless, so each value gets its own failure message; a reused PHP rule reports the message of its previous failure."
 
 [[ability]]
 id = "rule.messages.translation"
 upstream = "Laravel trans('validation.credit_card.*') message lookup and custom overrides"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Rules return a default English message and export PHP's translation keys as constants; PHP returns the key itself and ships no translations."

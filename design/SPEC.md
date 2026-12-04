@@ -20,9 +20,9 @@ specifications and from the observed behaviour.
 4. Brands
 5. Checks and outcomes
 6. Rules for Laravel for Go
-7. Intended differences
+7. Intended differences from the PHP package
 8. Privacy and security
-9. Fixture format
+9. Fixtures
 10. Log
 
 ## 1. What the package does
@@ -247,15 +247,15 @@ What the public sources and the fixtures together say about Elo, in outline:
 
 | Category | Meaning |
 | --- | --- |
-| `valid` | The number, code or date is acceptable |
-| `card_not_found` | No brand's range matches the leading digits |
-| `invalid_type` | The value is null, a float, a boolean, an array or an object |
-| `empty` | A brand was asked for its number and no number was set |
-| `characters` | The number has a character that is not an ASCII digit |
-| `length` | The number of digits is not one the brand allows |
-| `checksum` | The Luhn checksum fails |
-| `pattern` | The number is well formed but outside the named brand's range |
-| `type`, `name`, `pattern_config`, `cvc_config`, `checksum_config` | A custom brand definition is incomplete: wrong product type, missing name, missing recognition rule, missing number lengths, missing CVC lengths, missing checksum flag |
+| `card_not_found` | Recognition matched no brand |
+| `invalid_type` | The value is neither text nor an integer |
+| `empty` | No card number is set, or it is `0` or only whitespace |
+| `characters` | The number contains a byte that is not an ASCII digit |
+| `length` | The number of digits is not one the brand allows. For a custom brand: the length list is missing |
+| `checksum` | The Luhn check failed. For a custom brand: the checksum flag is missing |
+| `pattern` | Digits, length and checksum pass, but the number does not start with one of the brand's prefixes |
+| `type`, `name`, `cvc_config` | A custom brand has no valid product type, name or CVC length list |
+| `php_value_error`, `php_type_error` | PHP raised an uncaught runtime error. The port returns a validation failure instead |
 
 The order of checks for a number is: type, then (when a brand is named rather than detected) empty, then
 characters, then length, then checksum, then, only when the brand is named, pattern. The first failure
@@ -269,23 +269,25 @@ matches the leading digits, and run the checks in the order above for that brand
 ### 5.3 Validating against one named brand
 
 A caller names a brand and gives a number. The same checks run, without brand detection, and a
-well-formed number outside the brand's range ends as `pattern`. The brand's definition is checked when
-the brand object is created (section 5.5), before the number is looked at.
+well-formed number outside the brand's range ends as `pattern`. A custom brand's definition is checked
+when the brand is built (section 5.4), before any number is looked at.
 
-Constructing a brand with no number, or with the text `0`, stores no number: asking for its validity then
-gives `empty`. This is the observed behaviour. When a number is assigned and fails, the brand keeps the
-whitespace-stripped text of that number, and a later query re-runs the checks on it and reports the same
-failure. The port must not keep the number in an error (section 8).
+A validated card is an immutable value: the brand and a number that passed every check. A number that
+fails produces an error and no card, so there is no half-updated object to query afterwards and no
+failed number kept anywhere. This is difference 13 in section 7. The PHP package instead keeps a
+number that failed on the object and reports the same failure again on the next query, and treats the
+text `0` as no number at all.
 
 ### 5.4 Custom brands
 
 A caller defines a brand with: a product type that is exactly `debit` or `credit`; a non-empty name; a
 recognition rule; a non-empty list of allowed number lengths; a non-empty list of allowed CVC lengths;
-and whether the Luhn check applies. A definition missing any of these, or with one of the wrong kind,
-fails when the brand is created, with the matching configuration category of section 5.1. In PHP the
-product type check comes first, then name, recognition rule, number lengths, CVC lengths, checksum flag:
-the first fault is reported. In Go the definition is validated by the constructor or a `New…` function
-that returns an error, and the same six categories and order apply.
+and whether the Luhn check applies. A display name is optional; without one the brand's name is used.
+
+The definition is checked when the brand is built, in this order, and the first fault is the error:
+product type (`type`), name (`name`), recognition rule (`pattern`), number lengths (`length`), CVC
+lengths (`cvc_config`), checksum flag (`checksum`). A built-in brand's definition is fixed and cannot
+be changed at run time.
 
 ### 5.5 CVC against a card number
 
@@ -318,22 +320,26 @@ method and are run by the framework's validator.
 
 | Failure | Key the PHP package asks the translator for | Default English text |
 | --- | --- | --- |
-| Unknown brand or invalid characters | `validation.credit_card.card_invalid` | The :attribute is not a valid card number. |
-| Invalid length | `validation.credit_card.card_length_invalid` | The :attribute has an invalid length. |
-| Invalid checksum | `validation.credit_card.card_checksum_invalid` | The :attribute has an invalid checksum. |
-| Invalid CVC | `validation.credit_card.card_cvc_invalid` | The :attribute is not a valid CVC. |
+| Invalid card (unknown brand, invalid characters, wrong type) | `validation.credit_card.card_invalid` | The :attribute is not a valid card number. |
+| Invalid length | `validation.credit_card.card_length_invalid` | The :attribute is not a valid card number length. |
+| Invalid checksum | `validation.credit_card.card_checksum_invalid` | The :attribute is not a valid card number (checksum). |
+| Invalid CVC | `validation.credit_card.card_cvc_invalid` | The :attribute is not a valid security code. |
 | Invalid expiration year | `validation.credit_card.card_expiration_year_invalid` | The :attribute is not a valid expiration year. |
 | Invalid expiration month | `validation.credit_card.card_expiration_month_invalid` | The :attribute is not a valid expiration month. |
 | Expired or out-of-range date | `validation.credit_card.card_expiration_date_invalid` | The :attribute is not a valid expiration date. |
-| Unreadable date | `validation.credit_card.card_expiration_date_format_invalid` | The :attribute does not match the format. |
+| Unreadable date | `validation.credit_card.card_expiration_date_format_invalid` | The :attribute is not a valid date. |
+
+Both ports of this package, Rust and Go, use these same eight texts, so an application gets the same
+message from either. The owner of the fixtures pins them; a change is agreed with the owner first.
 
 A ninth key, `validation.credit_card.card_pattern_invalid`, is defined by the PHP package and never
 used. The port exports it and does not use it either.
 
 The PHP package ships no translations, so without a translation of its own an application sees the raw
 key. The port exports each key as a constant and gives each rule an English default message with an
-`:attribute` placeholder, in the framework's wording. A caller can replace the message of a rule, as
-with any framework rule.
+`:attribute` placeholder. A caller can replace the message of a rule as a whole, and for the card number
+rule and the date rule separately per failure kind, so an application can emit the keys instead. A
+message never contains the submitted value.
 
 ### 6.3 Which failures give which message
 
@@ -353,11 +359,14 @@ These facts were measured on `go.laravel.com` v0.2.0 and the implementer can rel
   or when its value is blank: null, the empty string, or a string of whitespace only, by Go's definition
   of whitespace (Unicode). So the port's rules are never called for missing, null, empty or
   whitespace-only input, and `required` is the caller's job.
-- **Difference from PHP.** The PHP framework skips a rule for a blank string only: `""`, spaces, tab,
+- **Difference from PHP.** The PHP framework skips a rule for a blank string: `""`, spaces, tab,
   newline. It *runs* the rule for a null value, which then fails with the rule's message unless the
-  field is also marked nullable. The Go framework skips null. Consequence: a form with a missing card
-  number passes the card number rule in Go and fails it in PHP. An application that needs the PHP
-  verdict adds `required`.
+  field is also marked nullable. The Go framework, like the Rust framework, skips null. So a form with
+  a null card number passes the card number rule in Go and fails it in PHP. This is difference 10 in
+  section 7: the owner's `differences.json` lists the case `validator-null-without-nullable-fails`
+  with the passing result the port must give, and every other blank or null case in the fixtures
+  (blank strings skipped, null with `nullable` skipped, `required` winning) has the same result in
+  Go as in PHP. An application that needs the PHP verdict adds `required`.
 - **Whitespace definitions differ.** The PHP framework treats a string of these characters, and only
   these, as blank: space, tab, newline, carriage return, null byte, vertical tab. Go treats a string of
   null bytes as *not* blank (the rule runs) and a string of non-breaking spaces (U+00A0) or other
@@ -410,19 +419,27 @@ Each is a deliberate change. Each becomes a `diverged` row in `parity.toml` and 
 7. **Hipercard's untied second range is not reproduced.** See section 4.2: a long number that contains
    `3841` after its start is an unknown brand in the port, not Hipercard with an invalid length.
    (`brand.hipercard`)
-8. **Empty and literal-only formats are a format error.** A format with no token (`Y` alone, or a
-   format of separators only) gets *date invalid* from the PHP package and *format invalid* from the
-   port. The verdict, fail, is the same. (`rule.card-expiration-date.messages`)
+8. **Empty and literal-only formats are a format error.** A format with no token (only separators)
+   gets *date invalid* from the PHP package and *format invalid* from the port. The verdict, fail, is
+   the same. (`rule.card-expiration-date`, `rule.card-expiration-date.messages`)
 9. **Tokens outside the list of section 3.4 are a format error.** The PHP package reads every token of
    PHP's date format. The port reads the listed tokens; a value checked against a format that uses
    another token (`U`, `c`, and the rest) fails with *format invalid*. (`rule.card-expiration-date`)
-10. **Rules do not run on blank input.** Section 6.4: the framework skips them, where PHP runs them on
-    null. (`rule.card-number`, `rule.card-cvc`, `rule.card-expiration-year`,
-    `rule.card-expiration-month`, `rule.card-expiration-date`)
+10. **Rules do not run on a null value.** Section 6.4: Go's framework, like the Rust framework, skips
+    a rule for a null or blank value, where PHP runs it on null. The owner's `differences.json` lists
+    the affected case (`validator-null-without-nullable-fails`), and a Go runner expects its `ports`
+    value. (`rule.card-number`, `rule.card-cvc`, `rule.card-expiration-date`)
 11. **Messages are English text, not untranslated keys.** Section 6.2. (`rule.messages.translation`)
-12. **Custom brands are a validated value, not a subclass.** Section 5.4: the six configuration
-    categories are errors from a constructor, not exceptions thrown by a base class. (`card.custom-
-    implementation`, `card.marker-contract`, `card.pattern-property`)
+12. **Custom brands are a validated value, not a subclass.** Section 5.4: the five configuration
+    categories are errors from building the brand, not exceptions thrown by a base class.
+    (`card.custom-implementation`, `card.marker-contract`, `card.pattern-property`)
+13. **A card is an immutable validated value.** Section 5.3: a failed number leaves no card, and `0`
+    is checked as a one-digit number rather than treated as no number.
+    (`card.construct-and-state`)
+
+All thirteen differences are shared with the Rust port, which records their cases in
+`differences.json`; a Go runner expects the `ports` value for each case listed there. No difference is
+specific to Go.
 
 ## 8. Privacy and security
 
@@ -462,43 +479,69 @@ first feature.
 
 The fixtures are owned by the Rust port of the same package, `bowerbird-si/laravel-rust-credit-card`, in
 its `conformance/fixtures` directory. This repository copies them with `scripts/kit parity sync` into
-`testdata/conformance` and never edits or regenerates them. The Go tests read the copies. Every case has
-an `id`, which a failing test prints.
+`testdata/conformance` and never edits or regenerates them. The Go tests read the copies.
 
-Format, version 1:
+**The contract is section 7 of the owner's `design/SPEC.md`**, at the commit `parity.toml` pins under
+`[fixtures] source`. It is prose, written by the owner's spec writer, and the implementer may read it.
+This section restates what a Go runner needs and what was checked against the synced files.
 
-- Files: `brands.json`, `factory.json`, `cvc.json`, `expiration.json`, `rules.json`, each a list of
-  cases; `manifest.json` with provenance (generator, PHP version, package versions); `differences.json`,
-  hand-maintained by the owner, listing intended differences.
-- A case is an object with `id`, `ability` (one of the 42 ability ids of `parity.toml`), `op`, `input`
-  and `php`. Some cases have `now`, the frozen clock as `YYYY-MM-DD HH:MM:SS` UTC.
-- A value is tagged: an object with `kind`, one of `string`, `int`, `float`, `bool`, `null`, `array`,
+- Five group files, `brands.json`, `factory.json`, `cvc.json`, `expiration.json` and `rules.json`. Each
+  is an object with `generated_by`, `group` and `cases`; the cases are a list. Together they hold 587
+  cases at format version 1.
+- `manifest.json` records provenance: the generator, PHP 8.5.12, and the packages
+  `laravel-validation-rules/credit-card` 1.12.3, `laravel/framework` v13.45.0 and `nesbot/carbon` 3.15.2.
+- `differences.json` is hand-maintained by the owner. It lists 41 intended differences: 36 name a case,
+  5 describe a whole ability. For a listed case a port returns the `ports` value recorded there instead
+  of `php`.
+- `SOURCE` is written by `scripts/kit parity sync` and is not a fixture.
+- A case has `id`, `ability` (one of the 42 ability ids of `parity.toml`), `op`, `input` and `php`.
+  A failing Go test prints the `id`.
+- A value is tagged: an object with `kind`, one of `string`, `int`, `float`, `bool`, `null` and `array`,
   and `value`.
-- `php` is the outcome the PHP package gave: a value, or an error category of section 5.1, or one of
-  `php_value_error` and `php_type_error` for the two PHP runtime errors the package can raise.
-- Operations: `brand_metadata`, `factory_make`, `card_direct`, `card_construct_state`, `card_custom`,
-  `card_cvc_direct`, `card_cvc_length`, `expiration_validate`, `rule_direct`, `rule_reuse`,
-  `validator_make`, `rule_constants`.
+- Where PHP raised, `php` has `ok` (or `valid`, `passes`) set to false and an `error` holding one of the
+  categories of section 5.1.
+- Frozen clocks: a case with `now` runs at that instant, `YYYY-MM-DD HH:MM:SS` UTC.
+- Operations and their inputs, as the owner defines them: `brand_metadata` (`brand`);
+  `factory_make` (`value`); `card_direct` (`brand`, `value`); `card_construct_state` (`brand`, `mode`);
+  `card_custom` (`mode`); `card_cvc_direct` (`brand` or `card_number`, and `cvc`);
+  `card_cvc_length` (`cvc`, optional `lengths`); `expiration_validate` (`year`, `month`, `now`);
+  `expiration_validate_coerced` (the same, called from code that has strict types on, so PHP raises a
+  type error for integers: the port accepts integers); `rule_direct` (`rule`, `value`, `now`);
+  `rule_reuse` (`rule`, `values` as a list, `now`); `validator_make` (`data`, `rules`, `now`);
+  `rule_constants` (no input: the nine keys).
+- Rule specs in `validator_make`: a rule name with its argument, such as `card_number`; `card_cvc` with
+  `card_number`; `card_expiration_year` with `month`; `card_expiration_month` with `year`;
+  `card_expiration_date` with `format`. The framework rules `required` and `nullable` appear too.
 
 The runner:
 
-1. Reads every case of every file.
+1. Reads every case of every group file, and `differences.json`.
 2. Runs the Go function for the case's `op` and compares with `php`, or, for a case listed in
-   `differences.json`, with the expected Go outcome recorded there.
+   `differences.json`, with its `ports` value.
 3. Fails on an unknown ability id, an unsupported format version, an unknown operation, or a duplicate
    id.
+4. Fails when a case listed in `differences.json` is not in the fixtures: the list and the fixtures come
+   from the same commit and must agree.
 
-The owner defines what one case is and so the fixture count. The exact meaning of each operation's
-`input` shape is defined by the owner's `design/SPEC.md`; the implementer reads that document's fixture
-section, which is prose, together with the fixture files.
+`validator_make` is the end-to-end operation: it is the PHP framework running the rules on a whole form.
+In Go it maps onto a form struct with a `Rules` method validated through the framework, and its
+`errors` compare field by field with PHP's. Where Go's framework differs from PHP on which values reach
+a rule (section 6.4), the case is listed in `differences.json`.
 
 ## 10. Log
 
 - **Spec written by** the Go spec writer session (GIN-3294, T3 thread
   `mcp:0a586d12-3fae-43b8-aefd-16e5a8e903ca`, 4 December 2026). It read the PHP package's source and
   tests, ran the package on PHP 8.5 with Laravel 13.45.0, and wrote this document, `parity.toml`, the
-  provenance texts and the follower setup. It wrote no Go implementation code. The scaffold's files were
-  generated by the kit. Its temporary clones of the PHP package were deleted.
-- **Fixtures** are written by the Rust spec writer session (GIN-3293), which owns them.
+  provenance texts and the follower setup. It wrote no Go implementation code. The scaffold's files
+  were generated by the kit (package kit 0.2.6, commit `1f7f588764c914e6abf4422ffcd0aca848cf0b9d`).
+  Its temporary clones of the PHP package were deleted. It also measured the Laravel for Go facts of
+  section 6.4 on `go.laravel.com` v0.2.0 with throwaway test code that was not kept.
+- **Fixtures** are written by the Rust spec writer session (GIN-3293), which owns them, at
+  `bowerbird-si/laravel-rust-credit-card` commit `90cff81607d170310a20d13b85d7fc9f50aa9435`: 587
+  cases, format version 1, and `differences.json` with 41 intended differences. The statuses and
+  reasons of the 12 `diverged` rows in `parity.toml` are that owner's, so both ports' matrices agree.
+  The spec writer read the owner's `design/SPEC.md` (the fixture contract of its section 7 and the
+  default messages of its section 6.3) and the fixture files, never the PHP source again.
 - **Implemented by:** not yet. The implementer named here has not read the PHP source.
 - **Handover:** none.
