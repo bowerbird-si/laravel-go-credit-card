@@ -415,7 +415,7 @@ Each is a deliberate change. Each becomes a `diverged` row in `parity.toml` and 
    October. The port rejects a year or month that contains a null byte. (`expiration.year`,
    `expiration.month`)
 6. **Four-digit years stay four digits.** In the PHP package `0026-12` in the format `Y-m` reads as year
-   26, which becomes 2026, and passes. The port reports *date invalid*: the year was not four digits.
+   26, which becomes 2026, and passes. The port keeps the four-digit year 0026 and reports *date invalid* for the reference date.
    (`rule.card-expiration-date`)
 7. **Hipercard's untied second range is not reproduced.** See section 4.2: a long number that contains
    `3841` after its start is an unknown brand in the port, not Hipercard with an invalid length.
@@ -505,8 +505,8 @@ This section restates what a Go runner needs and what was checked against the sy
   `factory_make` (`value`); `card_direct` (`brand`, `value`); `card_construct_state` (`brand`, `mode`);
   `card_custom` (`mode`); `card_cvc_direct` (`brand` or `card_number`, and `cvc`);
   `card_cvc_length` (`cvc`, optional `lengths`); `expiration_validate` (`year`, `month`, `now`);
-  `expiration_validate_coerced` (the same, called from code that has strict types on, so PHP raises a
-  type error for integers: the port accepts integers); `rule_direct` (`rule`, `value`, `now`);
+  `expiration_validate_coerced` (the same, called in PHP coercive mode, where an integral float can be
+  converted to text: the port accepts integers and rejects floats); `rule_direct` (`rule`, `value`, `now`);
   `rule_reuse` (`rule`, `values` as a list, `now`); `validator_make` (`data`, `rules`, `now`);
   `rule_constants` (no input: the nine keys).
 - Rule specs in `validator_make`: a rule name with its argument, such as `card_number`; `card_cvc` with
