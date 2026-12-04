@@ -543,5 +543,5 @@ a rule (section 6.4), the case is listed in `differences.json`.
   reasons of the 12 `diverged` rows in `parity.toml` are that owner's, so both ports' matrices agree.
   The spec writer read the owner's `design/SPEC.md` (the fixture contract of its section 7 and the
   default messages of its section 6.3) and the fixture files, never the PHP source again.
-- **Implemented by:** not yet. The implementer named here has not read the PHP source.
+- **Implemented by:** the Go implementer session (GIN-3294, 4 December 2026), using this prose specification, the shared fixture outputs and Laravel for Go. It did not read the PHP package's source or tests.
 - **Handover:** none.
