@@ -18,20 +18,22 @@ source = "github.com/bowerbird-si/laravel-rust-credit-card@90cff81607d170310a20d
 path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-04
 
-# One row per public upstream ability, all `planned` until the implementation lands with its tests.
+# One row per public upstream ability.
 [[ability]]
 id = "factory.make-from-number"
 upstream = "Factory::makeFromNumber($card_number)"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/factory.make-from-number/factory-visa-string", "conformance_test.go::TestConformance/factory.make-from-number/factory-unknown-prefix"]
 core = true
 
 [[ability]]
 id = "factory.priority-order"
 upstream = "Factory::makeFromNumber brand recognition priority order"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/factory.priority-order/elo-gap-506779-to-mc", "conformance_test.go::TestConformance/factory.priority-order/priority-visaelectron-13-does-not-fallback-to-visa"]
 core = true
 
 [[ability]]
@@ -44,7 +46,8 @@ reason = "ASCII whitespace is stripped before the brand is recognised, so recogn
 [[ability]]
 id = "factory.non-string-input"
 upstream = "Factory::makeFromNumber non-string and non-integer input handling"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/factory.non-string-input/factory-null", "conformance_test.go::TestConformance/factory.non-string-input/factory-array"]
 core = true
 
 [[ability]]
@@ -57,25 +60,29 @@ reason = "A card is an immutable validated value: a failed validation returns an
 [[ability]]
 id = "card.set-number"
 upstream = "Card::setCardNumber($card_number)"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/card.set-number/card-direct-amex-grouped-with-newlines-valid", "conformance_test.go::TestConformance/card.set-number/card-direct-visa-rejects-mastercard-pattern"]
 core = true
 
 [[ability]]
 id = "card.is-valid-number"
 upstream = "Card::isValidCardNumber()"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/card.is-valid-number/card-direct-visa-wrong-brand-bad-luhn-reports-checksum-first", "conformance_test.go::TestConformance/card.is-valid-number/card-direct-visa-wrong-brand-bad-length-reports-length-first"]
 core = true
 
 [[ability]]
 id = "card.luhn-checksum"
 upstream = "Luhn checksum check in Card::isValidCardNumber()"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/card.luhn-checksum/brand-unionpay-bad-luhn", "conformance_test.go::TestConformance/card.luhn-checksum/brand-amex-bad-luhn"]
 core = true
 
 [[ability]]
 id = "card.metadata"
 upstream = "Card::type(), Card::name(), Card::brand()"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/card.metadata/metadata-dankort", "conformance_test.go::TestConformance/card.metadata/metadata-forbrugsforeningen"]
 core = true
 
 [[ability]]
@@ -88,13 +95,15 @@ reason = "Built-in brand rules are fixed and a custom brand is a typed specifica
 [[ability]]
 id = "card.is-valid-cvc"
 upstream = "Card::isValidCvc($cvc)"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/card.is-valid-cvc/cvc-brand-amex-4-valid", "conformance_test.go::TestConformance/card.is-valid-cvc/cvc-brand-amex-3-invalid"]
 core = true
 
 [[ability]]
 id = "card.is-valid-cvc-length"
 upstream = "Card::isValidCvcLength($cvc, $available_lengths = [3, 4])"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/card.is-valid-cvc-length/cvc-len-3-str", "conformance_test.go::TestConformance/card.is-valid-cvc-length/cvc-len-empty"]
 core = true
 
 [[ability]]
@@ -121,55 +130,64 @@ reason = "Errors name the failed check and never contain the card number or the 
 [[ability]]
 id = "brand.dankort"
 upstream = "Cards\\Dankort"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.dankort/brand-dankort-valid-len-16", "conformance_test.go::TestConformance/brand.dankort/brand-dankort-invalid-len-15"]
 core = false
 
 [[ability]]
 id = "brand.forbrugsforeningen"
 upstream = "Cards\\Forbrugsforeningen"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.forbrugsforeningen/brand-forbrugsforeningen-valid-len-16", "conformance_test.go::TestConformance/brand.forbrugsforeningen/brand-forbrugsforeningen-invalid-len-15"]
 core = false
 
 [[ability]]
 id = "brand.maestro"
 upstream = "Cards\\Maestro"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.maestro/brand-maestro-valid-len-12", "conformance_test.go::TestConformance/brand.maestro/brand-maestro-invalid-len-11"]
 core = true
 
 [[ability]]
 id = "brand.visaelectron"
 upstream = "Cards\\VisaElectron"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.visaelectron/brand-visaelectron-valid-len-16", "conformance_test.go::TestConformance/brand.visaelectron/brand-visaelectron-invalid-len-15"]
 core = false
 
 [[ability]]
 id = "brand.elo"
 upstream = "Cards\\Elo"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.elo/brand-elo-valid-len-16", "conformance_test.go::TestConformance/brand.elo/brand-elo-invalid-len-15"]
 core = false
 
 [[ability]]
 id = "brand.amex"
 upstream = "Cards\\AmericanExpress"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.amex/brand-amex-valid-len-15", "conformance_test.go::TestConformance/brand.amex/brand-amex-invalid-len-14"]
 core = true
 
 [[ability]]
 id = "brand.dinersclub"
 upstream = "Cards\\DinersClub"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.dinersclub/brand-dinersclub-valid-len-14", "conformance_test.go::TestConformance/brand.dinersclub/brand-dinersclub-invalid-len-13"]
 core = false
 
 [[ability]]
 id = "brand.discover"
 upstream = "Cards\\Discovery"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.discover/brand-discover-valid-len-16", "conformance_test.go::TestConformance/brand.discover/brand-discover-invalid-len-15"]
 core = true
 
 [[ability]]
 id = "brand.jcb"
 upstream = "Cards\\Jcb"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.jcb/brand-jcb-valid-len-16", "conformance_test.go::TestConformance/brand.jcb/brand-jcb-invalid-len-15"]
 core = false
 
 [[ability]]
@@ -182,37 +200,43 @@ reason = "Both Hipercard prefix rules are anchored at the start of the number; P
 [[ability]]
 id = "brand.mastercard"
 upstream = "Cards\\Mastercard"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.mastercard/brand-mastercard-valid-len-16", "conformance_test.go::TestConformance/brand.mastercard/brand-mastercard-invalid-len-15"]
 core = true
 
 [[ability]]
 id = "brand.unionpay"
 upstream = "Cards\\UnionPay"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.unionpay/brand-unionpay-valid-len-16", "conformance_test.go::TestConformance/brand.unionpay/brand-unionpay-invalid-len-15"]
 core = false
 
 [[ability]]
 id = "brand.visa"
 upstream = "Cards\\Visa"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.visa/brand-visa-valid-len-13", "conformance_test.go::TestConformance/brand.visa/brand-visa-invalid-len-12"]
 core = true
 
 [[ability]]
 id = "brand.mir"
 upstream = "Cards\\Mir"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.mir/brand-mir-valid-len-16", "conformance_test.go::TestConformance/brand.mir/brand-mir-invalid-len-15"]
 core = false
 
 [[ability]]
 id = "brand.troy"
 upstream = "Cards\\Troy"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/brand.troy/brand-troy-valid-len-16", "conformance_test.go::TestConformance/brand.troy/brand-troy-invalid-len-15"]
 core = false
 
 [[ability]]
 id = "expiration.validate"
 upstream = "ExpirationDateValidator::validate($year, $month) and isValid()"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/expiration.validate/exp-current-month-valid", "conformance_test.go::TestConformance/expiration.validate/exp-prev-month-invalid"]
 core = true
 
 [[ability]]
@@ -232,37 +256,44 @@ reason = "A NUL byte is invalid input; PHP trims it from both ends of the month.
 [[ability]]
 id = "expiration.boundaries"
 upstream = "ExpirationDateValidator month-end and short-month rollover boundaries"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/expiration.boundaries/exp-boundary-last-second-valid", "conformance_test.go::TestConformance/expiration.boundaries/exp-boundary-first-second-next-month-invalid"]
 core = true
 
 [[ability]]
 id = "rule.card-number"
 upstream = "CardNumber::passes($attribute, $value)"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/rule.card-number/rule-card-number-valid", "conformance_test.go::TestConformance/rule.card-number/rule-card-number-non-scalar-array", "conformance_test.go::TestConformance/rule.card-number/validator-unicode-nbsp-blank-runs-rule"]
 core = true
+# Go also skips an NBSP-only field under Laravel for Go's blank-field semantics (SPEC §6.4).
 
 [[ability]]
 id = "rule.card-number.messages"
 upstream = "CardNumber::message() and CardNumber::MSG_CARD_* constants"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/rule.card-number.messages/rule-card-number-invalid-unknown", "conformance_test.go::TestConformance/rule.card-number.messages/rule-card-number-reuse-failure-then-success-stale-message", "conformance_test.go::TestConformance/rule.messages.translation/rule-constants-all-nine", "rules_test.go::TestRuleMessagesAndPrivacy"]
 core = true
 
 [[ability]]
 id = "rule.card-cvc"
 upstream = "CardCvc::passes, CardCvc::message(), CardCvc::MSG_CARD_CVC_INVALID"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/rule.card-cvc/rule-cvc-amex-4-valid", "conformance_test.go::TestConformance/rule.card-cvc/rule-cvc-amex-3-invalid"]
 core = true
 
 [[ability]]
 id = "rule.card-expiration-year"
 upstream = "CardExpirationYear::passes, message(), MSG_CARD_EXPIRATION_YEAR_INVALID"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/rule.card-expiration-year/rule-exp-year-str-valid", "conformance_test.go::TestConformance/rule.card-expiration-year/rule-exp-year-past-invalid"]
 core = true
 
 [[ability]]
 id = "rule.card-expiration-month"
 upstream = "CardExpirationMonth::passes, message(), MSG_CARD_EXPIRATION_MONTH_INVALID"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance/rule.card-expiration-month/rule-exp-month-str-valid", "conformance_test.go::TestConformance/rule.card-expiration-month/rule-exp-month-past-invalid"]
 core = true
 
 [[ability]]

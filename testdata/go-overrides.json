@@ -1,0 +1,6 @@
+{
+  "validator-unicode-nbsp-blank-runs-rule": {
+    "ports": {"passes": true, "errors": {}},
+    "reason": "SPEC §6.4: Laravel for Go treats Unicode whitespace such as NBSP as blank and skips the non-implicit CVC rule."
+  }
+}

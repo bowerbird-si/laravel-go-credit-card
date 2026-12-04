@@ -1,35 +1,26 @@
 # Migrating from PHP
 
-This page will list each laravel-validation-rules/credit-card call and its Go equivalent, for code moving
-from PHP. The package is not implemented yet, so the table is filled in as the implementation lands.
+Use these Go functions and Laravel for Go rules when moving a form from laravel-validation-rules/credit-card.
 
-## What is already decided
+| PHP | Go |
+| --- | --- |
+| `Factory::makeFromNumber($number)` | `creditcard.Parse(number)` |
+| `new Visa($number)` | Look up `creditcard.BrandNamed("visa")`, then call `brand.Parse(number)` |
+| `CardNumber` | `creditcard.Number()` |
+| `CardCvc` | `creditcard.CVC()` or `creditcard.CVCFrom("number")` |
+| `CardExpirationYear` | `creditcard.ExpirationYear()` |
+| `CardExpirationMonth` | `creditcard.ExpirationMonth()` |
+| `CardExpirationDate('m/y')` | `creditcard.ExpirationDate("m/y")` |
+| `ExpirationDateValidator::validate` | `creditcard.ValidExpiration(year, month, now)` |
+| `MSG_*` | `creditcard.Key*` constants |
 
-The PHP package has four validation rules and one direct validator. Each gets a Laravel for Go rule
-and a function that can be called without a framework:
+To pass a companion value directly, use `CVCFor(number)`, `ExpirationYearFor(month)` or
+`ExpirationMonthFor(year)`.
 
-| PHP | Go | State |
-| --- | --- | --- |
-| `CardNumber` | the card number rule | specified |
-| `CardCvc` | the CVC rule, reading a sibling card-number field | specified |
-| `CardExpirationYear` | the expiration year rule, reading a sibling month field | specified |
-| `CardExpirationMonth` | the expiration month rule, reading a sibling year field | specified |
-| `CardExpirationDate` | the expiration date rule, taking a PHP date format | specified |
-| `ExpirationDateValidator::validate` | the direct year-and-month check | specified |
+Add `rule.Required` to mandatory fields. Laravel for Go skips these rules on missing, null and blank
+fields. Configure [`DontFlash`](getting-started.md#keep-card-fields-out-of-old-input) for every card
+number and CVC field before accepting checkout form submissions.
 
-## Differences you will meet
-
-- **Add `required`.** Laravel for Go skips a rule for a null or blank field, where the PHP package's
-  rules run on null and fail. A field that must be filled needs `required` in front of the rule.
-- **Card numbers never appear in errors.** The PHP package writes the number into its exception
-  messages. This package never does.
-- **Messages are English text.** The PHP package asks the translator for a `validation.credit_card.*`
-  key and ships no translations. This package returns an English message and exports the keys as
-  constants, so an application can use its own translations.
-- **Whitespace is removed before the brand is recognised**, so a number with a leading space is
-  accepted where PHP reports an unknown brand.
-- **Keep card fields out of old form input.** Laravel for Go flashes a form's input back to the session
-  on a validation redirect. List the card number and CVC fields in `web.Errors.DontFlash`, or they end
-  up in the session.
-
-The full list, with the reason for each, is in the README under "Differences from PHP".
+The Go rule messages default to English. Use `Message` or `MessageFor` with an exported `Key*`
+constant if your application expects translation keys. Parsing strips ASCII whitespace before
+brand recognition. Validation failures expose a fixed category or message without submitted values.

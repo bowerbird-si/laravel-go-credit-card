@@ -8,4 +8,6 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Added
 
-- The package scaffold.
+- Card number, CVC, and expiration checks, with Laravel for Go rules.
+- Fifteen card brands and custom brand definitions.
+- Parity tests against the recorded PHP fixtures and a checkout redirect test for sensitive fields.

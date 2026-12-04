@@ -438,8 +438,9 @@ Each is a deliberate change. Each becomes a `diverged` row in `parity.toml` and 
     (`card.construct-and-state`)
 
 All thirteen differences are shared with the Rust port, which records their cases in
-`differences.json`; a Go runner expects the `ports` value for each case listed there. No difference is
-specific to Go.
+`differences.json`; a Go runner expects the `ports` value for each case listed there. Go also preserves the
+framework's NBSP-only blank-field behavior described in section 6.4. The runner records that case in
+`testdata/go-overrides.json`.
 
 ## 8. Privacy and security
 
@@ -448,19 +449,16 @@ The package handles card numbers and security codes, which must never leak.
 - **No card data in errors.** Difference 1. Every error type's text is fixed by its category. Tests show
   that the string form of every error, for inputs that include a valid card number, contains neither the
   number nor any four consecutive digits of it.
-- **No card data retained.** The CVC rule holds the name of the sibling field, or a number a caller
-  passed explicitly, only for as long as the rule exists. The rules hold no value after validation. A
-  rule value must not be logged by the package: the package writes no logs.
-- **String forms.** A value type that holds a card number (a validated card, a brand object with a
-  number) has a string form that shows the brand and the length, not the number.
+- **No card data retained.** The CVC rule holds a sibling path or the validated brand of an explicitly
+  supplied number. A validated card holds just its brand and digit count. The package writes no logs.
+- **String forms.** A validated card shows its brand and digit count under Go's normal and debug formats.
 - **Old form input.** Laravel for Go flashes the request's input back to the session on a validation
   redirect (`web.Errors`) and on `Response.WithInput`, except password fields at any depth and the
   field paths listed in `web.Errors.DontFlash`. A path is a dot path such as `card_number`, `card.number`
   or `cards.*.cvc`. The default list is empty, so without configuration a failed card form redirects
   with the card number and CVC in the session's old input. An application that validates a card form
-  must list both fields there. The package cannot set it for the application, because it is application
-  configuration; the docs say so and an integration test shows a failed card form redirecting without
-  them. This is the Go counterpart of the Rust framework's `Errors::dont_flash`: no framework gap.
+  must list both fields in `laravel.Options.Errors.DontFlash`. The application owns the submitted field
+  paths. The integration test exercises a validation redirect with these exclusions.
 - **Error responses.** A validation error returned as JSON lists each field's path and messages, never
   its value. The package adds nothing to it.
 - **No network.** The package makes no network call.
