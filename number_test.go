@@ -11,7 +11,7 @@ func TestCardNumber(t *testing.T) {
 		input any
 		want  Error
 	}{
-		{" 4111\t1111\v1111\f1111 ", ""}, {4111111111111111, ""},
+		{" 4111\t1111\v1111\f1111 ", ""}, {int64(4111111111111111), ""},
 		{"4111111111111112", ErrChecksum}, {"411111111111", ErrLength},
 		{"4111-1111-1111-1111", ErrCharacters}, {"1234567890123456", ErrCardNotFound},
 		{true, ErrInvalidType}, {4111111111111111.0, ErrInvalidType},

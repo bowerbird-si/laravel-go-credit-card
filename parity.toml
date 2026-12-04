@@ -264,15 +264,16 @@ core = true
 id = "rule.card-number"
 upstream = "CardNumber::passes($attribute, $value)"
 status = "covered"
-tests = ["conformance_test.go::TestConformance/rule.card-number/rule-card-number-valid", "conformance_test.go::TestConformance/rule.card-number/rule-card-number-non-scalar-array", "conformance_test.go::TestConformance/rule.card-number/validator-unicode-nbsp-blank-runs-rule"]
+tests = ["conformance_test.go::TestConformance/rule.card-number/rule-card-number-valid", "conformance_test.go::TestConformance/rule.card-number/rule-card-number-non-scalar-array"]
 core = true
 # Go also skips an NBSP-only field under Laravel for Go's blank-field semantics (SPEC §6.4).
 
 [[ability]]
 id = "rule.card-number.messages"
+# A reused rule emits a message only for a failure in the current call.
 upstream = "CardNumber::message() and CardNumber::MSG_CARD_* constants"
 status = "covered"
-tests = ["conformance_test.go::TestConformance/rule.card-number.messages/rule-card-number-invalid-unknown", "conformance_test.go::TestConformance/rule.card-number.messages/rule-card-number-reuse-failure-then-success-stale-message", "conformance_test.go::TestConformance/rule.messages.translation/rule-constants-all-nine", "rules_test.go::TestRuleMessagesAndPrivacy"]
+tests = ["conformance_test.go::TestConformance/rule.card-number.messages/rule-card-number-invalid-unknown", "conformance_test.go::TestConformance/rule.messages.translation/rule-constants-all-nine", "rules_test.go::TestRuleMessagesAndPrivacy"]
 core = true
 
 [[ability]]

@@ -61,7 +61,7 @@ The specification records the portability decisions in [section 7](design/SPEC.m
   package never puts a card number or CVC in an error, a message or a string form. (`card.errors-redacted`)
 - **Whitespace is removed before the brand is recognised**, so ` 4111 1111 1111 1111` and
   `491 7300 8000 0000` give the same verdict as their compact forms. PHP matches the brand first and
-  rejects a leading space or a space inside a prefix. (`factory.whitespace`)
+  can reject a leading space or recognize a different brand when a space splits a prefix. (`factory.whitespace`)
 - **One clock** supplies the century for two-digit years and the comparison date, and a NUL byte is
   invalid input. PHP mixes the system clock with the test clock and trims NUL bytes.
   (`expiration.year`, `expiration.month`)
@@ -75,8 +75,8 @@ The specification records the portability decisions in [section 7](design/SPEC.m
 - **Both Hipercard prefix rules are anchored at the start of the number.** PHP's second rule matches
   anywhere in the string, so some longer numbers fail on length in PHP and match no brand here.
   (`brand.hipercard`)
-- **The expiration date rule is stateless**, so each value gets its own failure message; a reused PHP
-  rule reports the message of its previous failure. (`rule.card-expiration-date.messages`)
+- **Rules are stateless.** A reused expiration date rule reports the current failure. A reused card
+  number rule has no failure message after a successful check. (`rule.card-expiration-date.messages`)
 - **The date rule keeps the four-digit year as parsed**, treats a NUL byte and a format token it does
   not support as malformed input, and needs a format with at least one token. PHP expands years below
   100 to the current century, raises an uncaught error on NUL and parses every date-time token.
