@@ -112,6 +112,15 @@ See the [guide](docs/index.md).
 17 tests · 830 PHP fixtures · 5 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
+<!-- kit:related -->
+## Related packages
+
+- [`laravel-rust-credit-card`](https://github.com/bowerbird-si/laravel-rust-credit-card) ([docs](https://oss.bowerbird.si/credit-card/)): the Rust version of this package.
+- [`laravel-go-format`](https://github.com/bowerbird-si/laravel-go-format) ([docs](https://oss.bowerbird.si/go-format/)): format prices, currencies and dates on checkout pages and receipts.
+- [`laravel-go-iban`](https://github.com/bowerbird-si/laravel-go-iban) ([docs](https://oss.bowerbird.si/go-iban/)): validate IBAN bank accounts alongside card payments at checkout.
+- [`laravel-go-disposable-domains`](https://github.com/bowerbird-si/laravel-go-disposable-domains): block disposable email addresses during checkout and account signup.
+<!-- /kit:related -->
+
 ## Contributing
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
