@@ -1,11 +1,37 @@
 # laravel-go-credit-card
 
-Validate card numbers, security codes and expiration dates with Laravel for Go or direct Go calls.
-The package recognizes 15 brands and follows the verdicts of laravel-validation-rules/credit-card 1.12.3.
+Validate credit card numbers, CVC codes and expiration dates in Go and Laravel for Go, following [laravel-validation-rules/credit-card](https://github.com/laravel-validation-rules/credit-card) 1.12.3.
+
+Errors, messages and string output never contain the card number or CVC. Use direct Go helpers for service logic or attach typed rules to Laravel for Go forms.
+
+## Start
 
 | If you want to… | Read |
 | --- | --- |
-| Validate a checkout form and keep card details out of old input | [Getting started](getting-started.md) |
-| Replace PHP calls and preserve validation messages | [Migrating from PHP](migrating-from-php.md) |
+| Install the module, validate a checkout form and exclude card fields from old input | [Getting started](getting-started.md) |
+
+## Guides
+
+| If you want to… | Read |
+| --- | --- |
+| Understand built-in brands, `Detect` vs `Parse`, custom `BrandSpec` and direct expiration checks | [Brands and direct API](brands-and-specs.md) |
+
+## Cookbook
+
+| If you want to… | Read |
+| --- | --- |
+| Copy tested Go recipes for UI detection, required brands, custom specs, fixed-clock dates and nested checkouts | [Cookbook](cookbook.md) |
+
+## Reference
+
+| If you want to… | Read |
+| --- | --- |
+| Look up typed errors, message keys, brand lengths and common fixes | [Troubleshooting](troubleshooting.md) |
+
+## Migrating
+
+| If you want to… | Read |
+| --- | --- |
+| Replace PHP calls and preserve validation message keys in Go | [Migrating from PHP](migrating-from-php.md) |
 
 Community package, not affiliated with Laravel.
