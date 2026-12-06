@@ -70,3 +70,9 @@ current century. A formatted date uses the PHP pivot, where `69` means 2069 and 
 Rules use English by default. Call `Message("Check the entered value.")` to override a rule, or
 `MessageFor(creditcard.KeyLengthInvalid, "Check the number of digits.")` to replace one failure
 message. A template can use Laravel's `:attribute` placeholder.
+
+## Next steps
+
+- Review all 15 built-in brands and custom `BrandSpec` rules in [Brands and direct API](brands-and-specs.md).
+- Copy tested checkout and UI detection recipes from the [Cookbook](cookbook.md).
+- Look up sentinel errors and `Key*` message keys in [Troubleshooting](troubleshooting.md).

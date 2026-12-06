@@ -2,6 +2,28 @@
 
 Map calls and rules from laravel-validation-rules/credit-card to Go and Laravel for Go, including custom brands and message keys.
 
+## Side-by-side example
+
+PHP (`laravel-validation-rules/credit-card`):
+
+```php
+$request->validate([
+    'card_number' => ['required', new CardNumber],
+    'cvc' => ['required', new CardCvc($request->input('card_number'))],
+    'expiry' => ['required', new CardExpirationDate('m/y')],
+]);
+```
+
+Go (`laravel-go-credit-card`):
+
+```go
+validation.For(f,
+	rule.Field(&f.CardNumber, rule.Required, creditcard.Number()),
+	rule.Field(&f.CVC, rule.Required, creditcard.CVC()),
+	rule.Field(&f.Expiry, rule.Required, creditcard.ExpirationDate("m/y")),
+)
+```
+
 ## PHP to Go mapping
 
 | PHP | Go |
