@@ -1,8 +1,8 @@
 # laravel-go-credit-card
 
-Validate credit card numbers, CVC codes and expiration dates in Go and Laravel for Go, following [laravel-validation-rules/credit-card](https://github.com/laravel-validation-rules/credit-card) 1.12.3.
+Validate credit card numbers, CVC codes, and expiration dates in Go and Laravel for Go with redacted errors.
 
-Errors, messages and string output never contain the card number or CVC. Use direct Go helpers for service logic or attach typed rules to Laravel for Go forms.
+Port of [laravel-validation-rules/credit-card](https://github.com/laravel-validation-rules/credit-card) 1.12.3. Errors, messages, and string output never contain the card number or CVC. Use direct Go helpers for service logic or attach typed rules to Laravel for Go forms.
 
 ## Start
 

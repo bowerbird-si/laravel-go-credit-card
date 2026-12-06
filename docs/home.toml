@@ -41,3 +41,23 @@ func Example() {
 	// Output: Visa credit Visa card, 16 digits
 }
 """
+
+[[example]]
+title = "Validate a Laravel for Go checkout form"
+text = "Attach card number, sibling CVC, and expiration rules, and exclude card fields from flashed old input."
+lang = "go"
+code = """
+type Payment struct {
+	CardNumber string `json:"card_number"`
+	CVC        string `json:"cvc"`
+	Expiry     string `json:"expiry"`
+}
+
+func (f *Payment) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.CardNumber, rule.Required, creditcard.Number()),
+		rule.Field(&f.CVC, rule.Required, creditcard.CVC()),
+		rule.Field(&f.Expiry, rule.Required, creditcard.ExpirationDate("m/y")),
+	)
+}
+"""
