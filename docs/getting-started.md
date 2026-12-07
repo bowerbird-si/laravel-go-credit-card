@@ -6,11 +6,23 @@ Install the package and configure validation and session exclusions for a Larave
 go get github.com/bowerbird-si/laravel-go-credit-card
 ```
 
-`creditcard.Parse("4111 0000 0000 0008")` validates the number and returns a card containing its
-brand and digit count. Use `card.Brand().Funding()` for debit or credit. `creditcard.Detect` checks
-brand recognition alone. To require a particular brand, look it up with `creditcard.BrandNamed("visa")`
-and call its `Parse` method. The checks run locally and validate format and checksum. The payment
-provider verifies the account and authorizes payments.
+## Parse directly in Go
+
+`creditcard.Parse` validates a card number against the 15 built-in brands and returns a redacted `Card` carrying only the brand and digit count:
+
+```go
+card, err := creditcard.Parse("4111 0000 0000 0008")
+if err != nil {
+	return err
+}
+fmt.Println(card.Brand().DisplayName(), card.Brand().Funding()) // Visa credit
+fmt.Println(card.Brand().ValidCVC("012"))                       // true
+
+now := time.Date(2026, time.December, 1, 0, 0, 0, 0, time.UTC)
+fmt.Println(creditcard.ValidExpiration("26", "12", now)) // true
+```
+
+Use `creditcard.Detect` for live prefix detection while typing. To require a particular brand, look it up with `creditcard.BrandNamed("visa")` and call its `Parse` method. The checks run locally and validate format and checksum; the payment provider verifies the account and authorizes payments.
 
 ## Validate a form
 

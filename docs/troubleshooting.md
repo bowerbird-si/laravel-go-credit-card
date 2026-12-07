@@ -52,7 +52,23 @@ Pass these constants to `Rule.MessageFor(key, text)` (note that `.Message(text)`
 - **Cause:** Laravel flashes submitted input on validation redirects unless fields are excluded.
 - **Fix:** Add card and CVC paths (including wildcard paths such as `"cards.*.cvc"`) to `laravel.Options{Errors: web.Errors{DontFlash: ...}}`.
 
+### Card number with hyphens (`4111-0000-0000-0008`) fails with `ErrCharacters`
+
+- **Cause:** Normalization strips ASCII whitespace (` `, `\t`, `\n`, `\r`, `\v`, `\f`), not hyphens (`-`) or non-breaking spaces (NBSP).
+- **Fix:** Strip hyphens in your frontend mask or input normalizer before calling `Parse` or validating if your checkout UI formats card numbers with dashes.
+
+### `ExpirationDate("m/U")` rejects every input with `KeyExpirationDateFormatInvalid`
+
+- **Cause:** Supported format tokens are `Y y m n M F d j H i s`, backslash escapes and literal separators (such as `/`, `-` and spaces), with at least one token required. An unsupported format string does not fail `ExpirationDate(...)` at construction time; instead every submitted value fails with `KeyExpirationDateFormatInvalid`.
+- **Fix:** Restrict format strings to the supported tokens and test them once against `creditcard.ValidExpirationDate` in unit tests.
+
+### Two-digit year `"70"` fails in `ExpirationDate("m/y")` even in 2026
+
+- **Cause:** The `y` token in `ExpirationDate` and `ValidExpirationDate` follows PHP's pivot (`00`–`69` → `2000`–`2069`, `70`–`99` → `1970`–`1999`), so `"70"` parses as `1970` and fails as expired.
+- **Fix:** Use four-digit `Y` for dates beyond 2069, or split fields (`ExpirationYear` and `ExpirationMonth`), where two-digit years use the current century.
+
 ## Next steps
 
+- Review all 11 rule constructors and message keys in [Validation rules](rules.md).
 - Review built-in brands and direct helpers in [Brands and direct API](brands-and-specs.md).
 - Copy tested examples from the [Cookbook](cookbook.md).

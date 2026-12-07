@@ -14,6 +14,7 @@ Port of [laravel-validation-rules/credit-card](https://github.com/laravel-valida
 
 | If you want to… | Read |
 | --- | --- |
+| Attach the 11 card, CVC and expiration rules, customize messages by key and configure `DontFlash` | [Validation rules](rules.md) |
 | Understand built-in brands, `Detect` vs `Parse`, custom `BrandSpec` and direct expiration checks | [Brands and direct API](brands-and-specs.md) |
 
 ## Cookbook
