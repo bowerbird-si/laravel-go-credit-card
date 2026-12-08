@@ -50,7 +50,7 @@ Follows [laravel-validation-rules/credit-card](https://github.com/laravel-valida
 | --- | --- | --- | --- | --- | --- | --- |
 | full | 42 | 30 | 12 | 0 | 830 | 2026-12-04 |
 
-Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
+Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/laravel-go-credit-card/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
 ## Differences from PHP
