@@ -4,7 +4,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-credit-card/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-credit-card/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/laravel-go-credit-card) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-credit-card/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20830%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-Go port of [`laravel-validation-rules/credit-card`](https://github.com/laravel-validation-rules/credit-card): validate card numbers, expiration dates and CVC codes for Laravel for Go.
+Independent Go implementation of the behaviour of [`laravel-validation-rules/credit-card`](https://github.com/laravel-validation-rules/credit-card): validate card numbers, expiration dates and CVC codes for Laravel for Go.
 
 It aims to produce the same verdicts as the PHP package on Laravel for Go, and is tested against fixtures
 that PHP itself generates.
